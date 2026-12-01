@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  risk:
+    build: ./risk-service
+    environment:
+      RISK_SERVICE_KEY: ${RISK_SERVICE_KEY}
+
+  api:
+    build: ./backend
+    depends_on:
+      db: { condition: service_healthy }
+      risk: { condition: service_started }
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      KYC_ENCRYPTION_KEY: ${KYC_ENCRYPTION_KEY}
+      RISK_SERVICE_URL: http://risk:5000
+      RISK_SERVICE_KEY: ${RISK_SERVICE_KEY}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      SEED_DEMO: ${SEED_DEMO}
+      FEE_PERCENT: ${FEE_PERCENT}
+      FEE_MIN: ${FEE_MIN}
+      GST_PERCENT: ${GST_PERCENT}
+      PLATFORM_SHARE_PERCENT: ${PLATFORM_SHARE_PERCENT}
+      BANK_AUTO_APPROVE_SCORE: ${BANK_AUTO_APPROVE_SCORE}
+      BANK_AUTO_REJECT_SCORE: ${BANK_AUTO_REJECT_SCORE}
+    ports: ["4000:4000"]
+
+  web:
+    build: ./web
+    depends_on: [api]
+    ports: ["8080:80"]
+
+volumes:
+  pgdata:

@@ -1,0 +1,1 @@
+{ "expo": { "name": "RentGuard India", "slug": "rentguard-india", "version": "1.0.0", "orientation": "portrait", "userInterfaceStyle": "light", "ios": { "bundleIdentifier": "in.rentguard.app" }, "android": { "package": "in.rentguard.app" } } }

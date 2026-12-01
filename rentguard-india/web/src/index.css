@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body { @apply bg-paper text-ink font-sans antialiased; }
+h1, h2, h3 { @apply font-display; }
+:focus-visible { outline: 2px solid #2f4bd8; outline-offset: 2px; }
+.input { @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm focus:border-bond; }
